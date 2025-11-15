@@ -1,20 +1,23 @@
-import { type User, type InsertUser } from "@shared/schema";
+import { type User, type InsertUser, type PlantDiagnosis, type InsertPlantDiagnosis } from "@shared/schema";
 import { randomUUID } from "crypto";
-
-// modify the interface with any CRUD methods
-// you might need
 
 export interface IStorage {
   getUser(id: string): Promise<User | undefined>;
   getUserByUsername(username: string): Promise<User | undefined>;
   createUser(user: InsertUser): Promise<User>;
+  
+  getDiagnosis(id: string): Promise<PlantDiagnosis | undefined>;
+  getAllDiagnoses(): Promise<PlantDiagnosis[]>;
+  createDiagnosis(diagnosis: InsertPlantDiagnosis): Promise<PlantDiagnosis>;
 }
 
 export class MemStorage implements IStorage {
   private users: Map<string, User>;
+  private diagnoses: Map<string, PlantDiagnosis>;
 
   constructor() {
     this.users = new Map();
+    this.diagnoses = new Map();
   }
 
   async getUser(id: string): Promise<User | undefined> {
@@ -32,6 +35,28 @@ export class MemStorage implements IStorage {
     const user: User = { ...insertUser, id };
     this.users.set(id, user);
     return user;
+  }
+
+  async getDiagnosis(id: string): Promise<PlantDiagnosis | undefined> {
+    return this.diagnoses.get(id);
+  }
+
+  async getAllDiagnoses(): Promise<PlantDiagnosis[]> {
+    return Array.from(this.diagnoses.values()).sort(
+      (a, b) => new Date(b.analyzedAt).getTime() - new Date(a.analyzedAt).getTime()
+    );
+  }
+
+  async createDiagnosis(insertDiagnosis: InsertPlantDiagnosis): Promise<PlantDiagnosis> {
+    const id = randomUUID();
+    const now = new Date();
+    const diagnosis: PlantDiagnosis = {
+      ...insertDiagnosis,
+      id,
+      analyzedAt: now,
+    };
+    this.diagnoses.set(id, diagnosis);
+    return diagnosis;
   }
 }
 

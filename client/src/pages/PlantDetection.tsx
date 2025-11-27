@@ -13,6 +13,7 @@ import {
   Heart,
   X,
   Info,
+  ArrowLeft,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -119,6 +120,14 @@ export default function PlantDetection() {
     }
   };
 
+  const goBack = () => {
+    if (currentDiagnosis) {
+      setCurrentDiagnosis(null);
+    } else if (selectedFile) {
+      resetAnalysis();
+    }
+  };
+
   const getSeverityColor = (severity?: string | null) => {
     if (!severity) return "text-muted-foreground";
     switch (severity.toLowerCase()) {
@@ -147,17 +156,29 @@ export default function PlantDetection() {
     }
   };
 
+  const showBackButton = selectedFile || currentDiagnosis;
+
   return (
     <div className="min-h-screen bg-gradient-to-br from-primary/5 via-background to-chart-2/5">
       {/* Header */}
       <header className="sticky top-0 z-50 w-full border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
-        <div className="container flex h-16 items-center justify-between">
+        <div className="container flex h-16 items-center justify-between gap-4">
           <div className="flex items-center gap-2">
+            {showBackButton && (
+              <Button
+                variant="ghost"
+                size="icon"
+                onClick={goBack}
+                data-testid="button-back"
+              >
+                <ArrowLeft className="h-5 w-5" />
+              </Button>
+            )}
             <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-primary">
               <Leaf className="h-6 w-6 text-primary-foreground" />
             </div>
             <h1 className="font-serif text-2xl font-bold text-foreground">
-              PlantDoctor AI
+              PlantDoctor
             </h1>
           </div>
           <Button
@@ -173,82 +194,7 @@ export default function PlantDetection() {
       </header>
 
       <main className="container py-8 md:py-12">
-        {/* Hero Section - Show when no file selected and no diagnosis */}
-        <AnimatePresence>
-          {!selectedFile && !currentDiagnosis && (
-            <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -20 }}
-              transition={{ duration: 0.5 }}
-              className="mb-12 text-center"
-            >
-              <h2 className="mb-4 font-serif text-4xl font-bold text-foreground md:text-5xl lg:text-6xl">
-                AI-Powered Plant Health Analysis
-              </h2>
-              <p className="mx-auto mb-12 max-w-2xl text-lg text-muted-foreground md:text-xl">
-                Upload a photo of your plant to get instant disease diagnosis,
-                expert treatment recommendations, and prevention tips
-              </p>
-
-              {/* Feature Cards */}
-              <div className="mx-auto grid max-w-5xl gap-6 md:grid-cols-3">
-                <Card className="hover-elevate" data-testid="card-feature-diagnosis">
-                  <CardHeader>
-                    <div className="mb-4 flex justify-center">
-                      <div className="flex h-16 w-16 items-center justify-center rounded-full bg-primary/10">
-                        <Sparkles className="h-8 w-8 text-primary" />
-                      </div>
-                    </div>
-                    <CardTitle className="text-xl">Instant Diagnosis</CardTitle>
-                  </CardHeader>
-                  <CardContent>
-                    <p className="text-muted-foreground">
-                      Get immediate AI-powered analysis of your plant's health
-                      with detailed disease identification
-                    </p>
-                  </CardContent>
-                </Card>
-
-                <Card className="hover-elevate" data-testid="card-feature-treatment">
-                  <CardHeader>
-                    <div className="mb-4 flex justify-center">
-                      <div className="flex h-16 w-16 items-center justify-center rounded-full bg-chart-2/10">
-                        <Shield className="h-8 w-8 text-chart-2" />
-                      </div>
-                    </div>
-                    <CardTitle className="text-xl">Expert Treatment</CardTitle>
-                  </CardHeader>
-                  <CardContent>
-                    <p className="text-muted-foreground">
-                      Receive step-by-step treatment recommendations from our
-                      comprehensive plant care database
-                    </p>
-                  </CardContent>
-                </Card>
-
-                <Card className="hover-elevate" data-testid="card-feature-prevention">
-                  <CardHeader>
-                    <div className="mb-4 flex justify-center">
-                      <div className="flex h-16 w-16 items-center justify-center rounded-full bg-chart-3/10">
-                        <Heart className="h-8 w-8 text-chart-3" />
-                      </div>
-                    </div>
-                    <CardTitle className="text-xl">Prevention Tips</CardTitle>
-                  </CardHeader>
-                  <CardContent>
-                    <p className="text-muted-foreground">
-                      Learn how to prevent future diseases and maintain
-                      optimal plant health
-                    </p>
-                  </CardContent>
-                </Card>
-              </div>
-            </motion.div>
-          )}
-        </AnimatePresence>
-
-        {/* Upload Zone */}
+        {/* Upload Zone - Now First */}
         {!currentDiagnosis && (
           <div className="mx-auto max-w-3xl">
             <Card>
@@ -317,6 +263,16 @@ export default function PlantDetection() {
                     </div>
                     <div className="flex flex-wrap justify-center gap-3">
                       <Button
+                        variant="outline"
+                        onClick={goBack}
+                        disabled={analyzing}
+                        size="lg"
+                        data-testid="button-back-upload"
+                      >
+                        <ArrowLeft className="mr-2 h-5 w-5" />
+                        Back
+                      </Button>
+                      <Button
                         onClick={analyzeImage}
                         disabled={analyzing}
                         size="lg"
@@ -351,6 +307,81 @@ export default function PlantDetection() {
           </div>
         )}
 
+        {/* Hero Section - Now Second (below upload) */}
+        <AnimatePresence>
+          {!selectedFile && !currentDiagnosis && (
+            <motion.div
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -20 }}
+              transition={{ duration: 0.5 }}
+              className="mt-12 text-center"
+            >
+              <h2 className="mb-4 font-serif text-4xl font-bold text-foreground md:text-5xl lg:text-6xl">
+                AI & Deep Learning Models Used
+              </h2>
+              <p className="mx-auto mb-12 max-w-2xl text-lg text-muted-foreground md:text-xl">
+                Upload a photo of your plant to get instant disease diagnosis,
+                expert treatment recommendations, and prevention tips
+              </p>
+
+              {/* Feature Cards */}
+              <div className="mx-auto grid max-w-5xl gap-6 md:grid-cols-3">
+                <Card className="hover-elevate" data-testid="card-feature-diagnosis">
+                  <CardHeader>
+                    <div className="mb-4 flex justify-center">
+                      <div className="flex h-16 w-16 items-center justify-center rounded-full bg-primary/10">
+                        <Sparkles className="h-8 w-8 text-primary" />
+                      </div>
+                    </div>
+                    <CardTitle className="text-xl">Instant Diagnosis</CardTitle>
+                  </CardHeader>
+                  <CardContent>
+                    <p className="text-muted-foreground">
+                      Get immediate deep learning-powered analysis of your plant's health
+                      with detailed disease identification
+                    </p>
+                  </CardContent>
+                </Card>
+
+                <Card className="hover-elevate" data-testid="card-feature-treatment">
+                  <CardHeader>
+                    <div className="mb-4 flex justify-center">
+                      <div className="flex h-16 w-16 items-center justify-center rounded-full bg-chart-2/10">
+                        <Shield className="h-8 w-8 text-chart-2" />
+                      </div>
+                    </div>
+                    <CardTitle className="text-xl">Expert Treatment</CardTitle>
+                  </CardHeader>
+                  <CardContent>
+                    <p className="text-muted-foreground">
+                      Receive step-by-step treatment recommendations from our
+                      comprehensive plant care database
+                    </p>
+                  </CardContent>
+                </Card>
+
+                <Card className="hover-elevate" data-testid="card-feature-prevention">
+                  <CardHeader>
+                    <div className="mb-4 flex justify-center">
+                      <div className="flex h-16 w-16 items-center justify-center rounded-full bg-chart-3/10">
+                        <Heart className="h-8 w-8 text-chart-3" />
+                      </div>
+                    </div>
+                    <CardTitle className="text-xl">Prevention Tips</CardTitle>
+                  </CardHeader>
+                  <CardContent>
+                    <p className="text-muted-foreground">
+                      Learn how to prevent future diseases and maintain
+                      optimal plant health
+                    </p>
+                  </CardContent>
+                </Card>
+              </div>
+            </motion.div>
+          )}
+        </AnimatePresence>
+
         {/* Loading State */}
         <AnimatePresence>
           {analyzing && (
@@ -372,7 +403,7 @@ export default function PlantDetection() {
                     Analyzing your plant...
                   </h3>
                   <p className="text-muted-foreground">
-                    Our AI is examining the image for disease indicators
+                    Our deep learning model is examining the image for disease indicators
                   </p>
                 </CardContent>
               </Card>
@@ -390,6 +421,19 @@ export default function PlantDetection() {
               transition={{ duration: 0.5 }}
               className="mx-auto max-w-4xl space-y-6"
             >
+              {/* Back Button at top of results */}
+              <div className="flex items-center gap-4">
+                <Button
+                  variant="outline"
+                  onClick={goBack}
+                  data-testid="button-back-results"
+                >
+                  <ArrowLeft className="mr-2 h-4 w-4" />
+                  Back
+                </Button>
+                <h2 className="text-2xl font-bold">Diagnosis Results</h2>
+              </div>
+
               {/* Image and Main Result */}
               <div className="grid gap-6 md:grid-cols-2">
                 <Card data-testid="card-result-image">
@@ -548,7 +592,16 @@ export default function PlantDetection() {
                 )}
 
               {/* New Analysis Button */}
-              <div className="flex justify-center">
+              <div className="flex justify-center gap-4">
+                <Button
+                  variant="outline"
+                  onClick={goBack}
+                  size="lg"
+                  data-testid="button-back-bottom"
+                >
+                  <ArrowLeft className="mr-2 h-5 w-5" />
+                  Back
+                </Button>
                 <Button
                   onClick={resetAnalysis}
                   size="lg"
@@ -630,7 +683,7 @@ export default function PlantDetection() {
             >
               <Card className="w-full max-w-md">
                 <CardHeader>
-                  <div className="flex items-center justify-between">
+                  <div className="flex items-center justify-between gap-4">
                     <CardTitle>Final Year Project</CardTitle>
                     <Button
                       variant="ghost"
@@ -646,14 +699,14 @@ export default function PlantDetection() {
                   <div>
                     <h3 className="mb-2 font-semibold">Project Title</h3>
                     <p className="text-muted-foreground">
-                      AI-Powered Plant Disease Detection System
+                      Deep Learning-Powered Plant Disease Detection System
                     </p>
                   </div>
                   <div>
                     <h3 className="mb-2 font-semibold">Description</h3>
                     <p className="text-muted-foreground">
-                      An intelligent web application that uses artificial
-                      intelligence to detect plant diseases from images,
+                      An intelligent web application that uses deep learning models
+                      to detect plant diseases from images,
                       providing instant diagnosis and expert treatment
                       recommendations to help gardeners and farmers maintain
                       healthy plants.
@@ -664,7 +717,7 @@ export default function PlantDetection() {
                     <div className="flex flex-wrap gap-2">
                       <Badge variant="secondary">React</Badge>
                       <Badge variant="secondary">TypeScript</Badge>
-                      <Badge variant="secondary">AI Analysis</Badge>
+                      <Badge variant="secondary">Deep Learning</Badge>
                       <Badge variant="secondary">Tailwind CSS</Badge>
                       <Badge variant="secondary">Express.js</Badge>
                     </div>

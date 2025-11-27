@@ -33,5 +33,17 @@
     "disease": "Cherry – Powdery Mildew",
     "symptoms": "White powdery growth on leaves, leaf curling and yellowing, reduced fruit quality.",
     "precautions": "Remove infected leaves, increase spacing/airflow, apply sulfur or neem oil sprays, avoid overhead watering."
+  },
+  "Potato_Healthy": {
+    "disease": "Potato – Healthy",
+    "symptoms": "No disease detected. Plant is healthy and growing normally.",
+    "precautions": "Maintain regular watering, sunlight, and fertilization. Inspect periodically for pests or signs of disease.",
+    "isHealthy": true
+  },
+  "Pepper_Bell_Healthy": {
+    "disease": "Bell Pepper – Healthy",
+    "symptoms": "No disease detected. Leaves are green and plant is thriving.",
+    "precautions": "Maintain soil moisture, proper sunlight, and regular fertilization. Monitor for pests or fungal infection.",
+    "isHealthy": true
   }
 }

@@ -12,6 +12,7 @@ interface PredefinedDisease {
   disease: string;
   symptoms: string;
   precautions: string;
+  isHealthy?: boolean;
 }
 
 interface PredefinedDiseases {
@@ -116,13 +117,17 @@ export async function registerRoutes(app: Express): Promise<Server> {
         const symptomsArray = predefinedMatch.symptoms.split("; ").map(s => s.trim());
         const precautionsArray = predefinedMatch.precautions.split(", ").map(p => p.trim());
 
+        const isHealthy = predefinedMatch.isHealthy === true;
+        
         diagnosisData = {
           plantType: plantType,
           diseaseName: predefinedMatch.disease,
-          isHealthy: false,
+          isHealthy: isHealthy,
           confidence: 98,
-          severity: "Moderate" as const,
-          description: `${predefinedMatch.disease} has been detected. ${predefinedMatch.symptoms}`,
+          severity: isHealthy ? "Mild" as const : "Moderate" as const,
+          description: isHealthy 
+            ? `Your ${plantType} plant is healthy! ${predefinedMatch.symptoms}`
+            : `${predefinedMatch.disease} has been detected. ${predefinedMatch.symptoms}`,
           symptoms: symptomsArray,
           treatment: precautionsArray,
           preventionTips: precautionsArray,

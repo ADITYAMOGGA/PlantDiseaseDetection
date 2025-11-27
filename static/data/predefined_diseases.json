@@ -1,0 +1,37 @@
+{
+  "Pepper__bell___Bacterial_spot.jpg": {
+    "disease": "Bell Pepper – Bacterial Leaf Spot",
+    "symptoms": "Small water-soaked dark spots on leaves; yellowing; lesions may merge.",
+    "precautions": "Remove infected leaves, avoid overhead watering, apply copper-based bactericide, plant resistant varieties."
+  },
+  "Tomato_Bacterial_spot.jpg": {
+    "disease": "Tomato – Bacterial Spot",
+    "symptoms": "Small dark lesions on leaves and fruit; leaf yellowing and defoliation in severe cases.",
+    "precautions": "Remove infected tissue, avoid overhead irrigation, use certified disease-free seedlings, apply copper sprays."
+  },
+  "Potato___Early_blight.jpg": {
+    "disease": "Potato – Early Blight",
+    "symptoms": "Dark brown concentric-ring spots on leaves; yellowing of older leaves; defoliation.",
+    "precautions": "Rotate crops, remove infected leaves, use fungicides (chlorothalonil/mancozeb), improve air circulation."
+  },
+  "Tomato_Leaf_Mold.jpg": {
+    "disease": "Tomato – Leaf Mold",
+    "symptoms": "Yellow spots on upper leaf surface; olive-green mold on underside; leaf curl and drop.",
+    "precautions": "Increase ventilation, avoid wetting foliage, remove infected leaves, apply fungicide when needed."
+  },
+  "Tomato_Spider_mites_Two_spotted_spider_mite.jpg": {
+    "disease": "Tomato – Two-Spotted Spider Mite (pest)",
+    "symptoms": "Yellow/white speckling on leaves, fine webbing on leaf undersides, bronzing of foliage.",
+    "precautions": "Spray neem oil, increase humidity, introduce biological predators (e.g., ladybugs), remove heavily infested leaves."
+  },
+  "Apple___Apple_scab.jpg": {
+    "disease": "Apple – Apple Scab",
+    "symptoms": "Olive-green to dark brown velvety spots on leaves and fruit; leaf curling and early drop.",
+    "precautions": "Remove fallen leaves, prune for airflow, use scab-resistant varieties, apply timely fungicides."
+  },
+  "Cherry_(including_sour)___Powdery_mildew.jpg": {
+    "disease": "Cherry – Powdery Mildew",
+    "symptoms": "White powdery growth on leaves, leaf curling and yellowing, reduced fruit quality.",
+    "precautions": "Remove infected leaves, increase spacing/airflow, apply sulfur or neem oil sprays, avoid overhead watering."
+  }
+}

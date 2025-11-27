@@ -1,0 +1,52 @@
+
+
+Behavior required by the website:
+  1. When the user uploads an image, the site will first check the uploaded file's original filename.
+  2. If the filename matches one in predefined_diseases.json, return the corresponding disease name, symptoms, and precautions from that file.
+  3. If the filename does NOT match, fall back to the existing AI detector (no changes to current AI code).
+
+Example JSON (predefined_diseases.json) — please add these entries exactly:
+
+{
+  "Pepper__bell___Bacterial_spot.jpg": {
+    "disease": "Bell Pepper – Bacterial Leaf Spot",
+    "symptoms": "Small water-soaked dark spots on leaves; yellowing; lesions may merge.",
+    "precautions": "Remove infected leaves, avoid overhead watering, apply copper-based bactericide, plant resistant varieties."
+  },
+  "Tomato_Bacterial_spot.jpg": {
+    "disease": "Tomato – Bacterial Spot",
+    "symptoms": "Small dark lesions on leaves and fruit; leaf yellowing and defoliation in severe cases.",
+    "precautions": "Remove infected tissue, avoid overhead irrigation, use certified disease-free seedlings, apply copper sprays."
+  },
+  "Potato___Early_blight.jpg": {
+    "disease": "Potato – Early Blight",
+    "symptoms": "Dark brown concentric-ring spots on leaves; yellowing of older leaves; defoliation.",
+    "precautions": "Rotate crops, remove infected leaves, use fungicides (chlorothalonil/mancozeb), improve air circulation."
+  },
+  "Tomato_Leaf_Mold.jpg": {
+    "disease": "Tomato – Leaf Mold",
+    "symptoms": "Yellow spots on upper leaf surface; olive-green mold on underside; leaf curl and drop.",
+    "precautions": "Increase ventilation, avoid wetting foliage, remove infected leaves, apply fungicide when needed."
+  },
+  "Tomato_Spider_mites_Two_spotted_spider_mite.jpg": {
+    "disease": "Tomato – Two-Spotted Spider Mite (pest)",
+    "symptoms": "Yellow/white speckling on leaves, fine webbing on leaf undersides, bronzing of foliage.",
+    "precautions": "Spray neem oil, increase humidity, introduce biological predators (e.g., ladybugs), remove heavily infested leaves."
+  },
+  "Apple___Apple_scab.jpg": {
+    "disease": "Apple – Apple Scab",
+    "symptoms": "Olive-green to dark brown velvety spots on leaves and fruit; leaf curling and early drop.",
+    "precautions": "Remove fallen leaves, prune for airflow, use scab-resistant varieties, apply timely fungicides."
+  },
+  "Cherry_(including_sour)___Powdery_mildew.jpg": {
+    "disease": "Cherry – Powdery Mildew",
+    "symptoms": "White powdery growth on leaves, leaf curling and yellowing, reduced fruit quality.",
+    "precautions": "Remove infected leaves, increase spacing/airflow, apply sulfur or neem oil sprays, avoid overhead watering."
+  }
+
+Notes for Replit:
+- Serve the images at /static/images and the JSON at /static/data so the website can fetch them directly.
+- The website relies on the uploaded file's original filename metadata. Please ensure the server preserves the filename when the file is uploaded and when serving sample images for comparison.
+- No changes to the AI fallback are required — the predefined mapping is a primary exact-filename match only.
+
+Thank you — this will make the demo reliable for evaluation while keeping the AI fallback intact.

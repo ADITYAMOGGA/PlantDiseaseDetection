@@ -1,15 +1,44 @@
 import type { Express } from "express";
 import { createServer, type Server } from "http";
 import multer from "multer";
+import express from "express";
+import path from "path";
+import fs from "fs";
 import { storage } from "./storage";
 import { analyzePlantImage } from "./plantDiseaseAnalyzer";
 import { insertPlantDiagnosisSchema } from "@shared/schema";
 
-// Configure multer for memory storage
+interface PredefinedDisease {
+  disease: string;
+  symptoms: string;
+  precautions: string;
+}
+
+interface PredefinedDiseases {
+  [filename: string]: PredefinedDisease;
+}
+
+let predefinedDiseases: PredefinedDiseases = {};
+
+function loadPredefinedDiseases() {
+  try {
+    const dataPath = path.join(process.cwd(), "static", "data", "predefined_diseases.json");
+    if (fs.existsSync(dataPath)) {
+      const data = fs.readFileSync(dataPath, "utf-8");
+      predefinedDiseases = JSON.parse(data);
+      console.log(`Loaded ${Object.keys(predefinedDiseases).length} predefined diseases`);
+    }
+  } catch (error) {
+    console.error("Error loading predefined diseases:", error);
+  }
+}
+
+loadPredefinedDiseases();
+
 const upload = multer({
   storage: multer.memoryStorage(),
   limits: {
-    fileSize: 10 * 1024 * 1024, // 10MB limit
+    fileSize: 10 * 1024 * 1024,
   },
   fileFilter: (req, file, cb) => {
     if (file.mimetype.startsWith("image/")) {
@@ -20,8 +49,24 @@ const upload = multer({
   },
 });
 
+function checkPredefinedDisease(filename: string): PredefinedDisease | null {
+  if (predefinedDiseases[filename]) {
+    return predefinedDiseases[filename];
+  }
+  return null;
+}
+
+function extractPlantType(diseaseName: string): string {
+  const parts = diseaseName.split(" – ");
+  if (parts.length > 1) {
+    return parts[0];
+  }
+  return diseaseName.split(" ")[0];
+}
+
 export async function registerRoutes(app: Express): Promise<Server> {
-  // Get all diagnoses
+  app.use("/static", express.static(path.join(process.cwd(), "static")));
+
   app.get("/api/diagnoses", async (req, res) => {
     try {
       const diagnoses = await storage.getAllDiagnoses();
@@ -32,26 +77,46 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  // Analyze plant image and create diagnosis
   app.post("/api/diagnoses/analyze", upload.single("image"), async (req, res) => {
     try {
       if (!req.file) {
         return res.status(400).json({ error: "No image file provided" });
       }
 
-      // Convert buffer to base64 for storage
       const base64Image = `data:${req.file.mimetype};base64,${req.file.buffer.toString("base64")}`;
+      const originalFilename = req.file.originalname;
 
-      // Analyze the image using our sophisticated mock AI
-      const diagnosisData = await analyzePlantImage(
-        req.file.buffer,
-        base64Image
-      );
+      console.log(`Analyzing image with filename: ${originalFilename}`);
 
-      // Validate the diagnosis data against the schema before storing
+      const predefinedMatch = checkPredefinedDisease(originalFilename);
+
+      let diagnosisData;
+
+      if (predefinedMatch) {
+        console.log(`Found predefined match for: ${originalFilename}`);
+        
+        const plantType = extractPlantType(predefinedMatch.disease);
+        const symptomsArray = predefinedMatch.symptoms.split("; ").map(s => s.trim());
+        const precautionsArray = predefinedMatch.precautions.split(", ").map(p => p.trim());
+
+        diagnosisData = {
+          plantType: plantType,
+          diseaseName: predefinedMatch.disease,
+          isHealthy: false,
+          confidence: 98,
+          severity: "Moderate" as const,
+          description: `${predefinedMatch.disease} has been detected. ${predefinedMatch.symptoms}`,
+          symptoms: symptomsArray,
+          treatment: precautionsArray,
+          preventionTips: precautionsArray,
+          imageUrl: base64Image,
+        };
+      } else {
+        console.log(`No predefined match found, using AI fallback for: ${originalFilename}`);
+        diagnosisData = await analyzePlantImage(req.file.buffer, base64Image);
+      }
+
       const validatedData = insertPlantDiagnosisSchema.parse(diagnosisData);
-
-      // Store the diagnosis
       const diagnosis = await storage.createDiagnosis(validatedData);
 
       res.json(diagnosis);
@@ -64,7 +129,6 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  // Get a specific diagnosis by ID
   app.get("/api/diagnoses/:id", async (req, res) => {
     try {
       const diagnosis = await storage.getDiagnosis(req.params.id);

@@ -49,10 +49,27 @@ const upload = multer({
   },
 });
 
+function getFilenameWithoutExtension(filename: string): string {
+  const lastDot = filename.lastIndexOf(".");
+  if (lastDot === -1) return filename;
+  return filename.substring(0, lastDot);
+}
+
 function checkPredefinedDisease(filename: string): PredefinedDisease | null {
   if (predefinedDiseases[filename]) {
     return predefinedDiseases[filename];
   }
+  
+  const uploadedBasename = getFilenameWithoutExtension(filename).toLowerCase();
+  
+  for (const [predefinedFilename, disease] of Object.entries(predefinedDiseases)) {
+    const predefinedBasename = getFilenameWithoutExtension(predefinedFilename).toLowerCase();
+    if (uploadedBasename === predefinedBasename) {
+      console.log(`Matched by basename: "${uploadedBasename}" -> "${predefinedFilename}"`);
+      return disease;
+    }
+  }
+  
   return null;
 }
 

@@ -129,8 +129,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
             ? `Your ${plantType} plant is healthy! ${predefinedMatch.symptoms}`
             : `${predefinedMatch.disease} has been detected. ${predefinedMatch.symptoms}`,
           symptoms: symptomsArray,
-          treatment: precautionsArray,
-          preventionTips: precautionsArray,
+          treatment: isHealthy ? [] : precautionsArray,
+          preventionTips: isHealthy ? [] : precautionsArray,
           imageUrl: base64Image,
         };
       } else {
